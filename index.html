@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>เรียนภาษาไทย · Learn Thai</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9933A;
+    --deep: #1A0F00;
+    --cream: #FDF6EC;
+    --rust: #8B3A2A;
+    --warm: #F5E6CC;
+    --sage: #5C7A5A;
+    --sky: #4A7FA5;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--deep);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 10% 20%, rgba(201,147,58,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(139,58,42,0.07) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 0 20px 60px; }
+
+  header { text-align: center; padding: 50px 20px 30px; }
+
+  .lotus-divider { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; }
+  .lotus-divider::before, .lotus-divider::after { content: ''; flex: 1; height: 1px; background: linear-gradient(to right, transparent, var(--gold)); max-width: 120px; }
+  .lotus-divider::after { background: linear-gradient(to left, transparent, var(--gold)); }
+  .lotus-icon { font-size: 22px; }
+
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.2rem, 6vw, 3.5rem); color: var(--rust); line-height: 1.1; }
+  header h1 span { font-family: 'Noto Sans Thai', sans-serif; font-weight: 700; display: block; font-size: clamp(1.8rem, 5vw, 2.8rem); color: var(--gold); }
+  header p { margin-top: 12px; font-size: 1rem; color: #7A6A50; font-weight: 300; letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .chapters { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 30px 0 40px; }
+  .chapter-btn { padding: 10px 22px; border: 1.5px solid var(--gold); border-radius: 50px; background: transparent; color: var(--gold); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.25s ease; }
+  .chapter-btn:hover, .chapter-btn.active { background: var(--gold); color: white; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,147,58,0.3); }
+
+  .section-title { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+  .section-title h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--rust); font-style: italic; }
+  .section-title .num { width: 36px; height: 36px; border-radius: 50%; background: var(--rust); color: white; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans Thai', sans-serif; font-size: 0.85rem; flex-shrink: 0; }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; margin-bottom: 50px; }
+
+  .card { perspective: 800px; cursor: pointer; height: 220px; }
+  .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+  .card:hover .card-inner, .card.flipped .card-inner { transform: rotateY(180deg); }
+  .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 16px; }
+  .card-front { background: white; border: 1.5px solid rgba(201,147,58,0.25); box-shadow: 0 4px 20px rgba(26,15,0,0.08); gap: 10px; }
+  .card-front::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; border-radius: 16px 16px 0 0; }
+  .card-front.mid::before { background: var(--sky); }
+  .card-front.high::before { background: var(--rust); }
+  .card-front.low::before { background: var(--sage); }
+  .card-back { background: var(--deep); transform: rotateY(180deg); border-radius: 16px; gap: 8px; }
+
+  .thai-letter { font-family: 'Noto Sans Thai', sans-serif; font-size: 3.2rem; font-weight: 700; line-height: 1; color: var(--deep); }
+  .card-back .thai-letter { color: var(--gold); font-size: 2.4rem; }
+  .romanization { font-size: 0.8rem; color: #9A8A6A; letter-spacing: 0.08em; font-style: italic; }
+  .card-back .romanization { color: rgba(255,255,255,0.5); font-size: 0.75rem; }
+  .class-badge { font-size: 0.65rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .badge-mid { background: rgba(74,127,165,0.12); color: var(--sky); }
+  .badge-high { background: rgba(139,58,42,0.1); color: var(--rust); }
+  .badge-low { background: rgba(92,122,90,0.12); color: var(--sage); }
+  .english-meaning { font-size: 0.85rem; color: rgba(255,255,255,0.85); text-align: center; font-weight: 300; line-height: 1.4; }
+  .example-word { font-family: 'Noto Sans Thai', sans-serif; font-size: 1rem; color: rgba(255,255,255,0.6); margin-top: 4px; }
+  .flip-hint { font-size: 0.6rem; color: #C5B090; letter-spacing: 0.1em; text-transform: uppercase; position: absolute; bottom: 10px; right: 12px; }
+
+  .lesson-box { background: white; border-radius: 20px; padding: 28px 32px; margin-bottom: 24px; border-left: 4px solid var(--gold); box-shadow: 0 4px 24px rgba(26,15,0,0.07); }
+  .lesson-box h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--rust); margin-bottom: 12px; }
+  .lesson-box p { color: #5A4A30; font-size: 0.92rem; line-height: 1.7; font-weight: 300; }
+
+  .class-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.88rem; }
+  .class-table th { text-align: left; padding: 8px 12px; background: var(--warm); color: var(--deep); font-weight: 600; font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; }
+  .class-table td { padding: 10px 12px; border-bottom: 1px solid rgba(201,147,58,0.12); color: #5A4A30; font-family: 'Noto Sans Thai', sans-serif; }
+  .class-table td:first-child { font-size: 1.3rem; font-weight: 700; color: var(--deep); }
+
+  .tone-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 16px; }
+  .tone-card { background: var(--warm); border-radius: 12px; padding: 14px 10px; text-align: center; }
+  .tone-card .thai { font-family: 'Noto Sans Thai', sans-serif; font-size: 1.4rem; font-weight: 700; color: var(--deep); }
+  .tone-card .name { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: #9A8A6A; margin-top: 4px; }
+  .tone-card .mark { font-size: 1.8rem; color: var(--gold); line-height: 1; }
+
+  .quiz-box { background: var(--deep); border-radius: 20px; padding: 32px; margin-bottom: 50px; color: white; }
+  .quiz-box h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--gold); margin-bottom: 6px; }
+  .quiz-box p { color: rgba(255,255,255,0.6); font-size: 0.9rem; margin-bottom: 24px; font-weight: 300; }
+  .quiz-question { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 20px; margin-bottom: 14px; display: none; }
+  .quiz-question.active { display: block; }
+  .quiz-q { font-family: 'Noto Sans Thai', sans-serif; font-size: 2.5rem; font-weight: 700; color: white; text-align: center; margin-bottom: 16px; }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .quiz-opt { padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: transparent; color: rgba(255,255,255,0.85); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .quiz-opt:hover { background: rgba(201,147,58,0.2); border-color: var(--gold); }
+  .quiz-opt.correct { background: rgba(92,122,90,0.4); border-color: var(--sage); color: white; }
+  .quiz-opt.wrong { background: rgba(139,58,42,0.4); border-color: var(--rust); color: white; }
+  .quiz-progress { display: flex; gap: 6px; margin-bottom: 20px; }
+  .quiz-dot { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,0.15); transition: background 0.3s; }
+  .quiz-dot.done { background: var(--gold); }
+  .quiz-score { text-align: center; padding: 30px; display: none; }
+  .quiz-score.active { display: block; }
+  .score-num { font-family: 'Playfair Display', serif; font-size: 4rem; color: var(--gold); }
+  .score-msg { color: rgba(255,255,255,0.7); margin-top: 8px; }
+
+  .btn { display: inline-block; padding: 12px 28px; border-radius: 50px; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.9rem; transition: all 0.2s; }
+  .btn-gold { background: var(--gold); color: white; }
+  .btn-gold:hover { background: #B8822A; transform: translateY(-2px); }
+  .btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,0.3); color: white; margin-left: 10px; }
+  .btn-outline:hover { border-color: white; background: rgba(255,255,255,0.08); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  footer { text-align: center; padding: 30px; color: #9A8A6A; font-size: 0.8rem; letter-spacing: 0.08em; border-top: 1px solid rgba(201,147,58,0.2); margin-top: 20px; }
+  footer span { font-family: 'Noto Sans Thai', sans-serif; color: var(--gold); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .section.active .card { animation: fadeUp 0.4s ease both; }
+  .section.active .card:nth-child(1) { animation-delay: 0.02s; }
+  .section.active .card:nth-child(2) { animation-delay: 0.05s; }
+  .section.active .card:nth-child(3) { animation-delay: 0.08s; }
+  .section.active .card:nth-child(4) { animation-delay: 0.11s; }
+  .section.active .card:nth-child(5) { animation-delay: 0.14s; }
+  .section.active .card:nth-child(6) { animation-delay: 0.17s; }
+  .section.active .card:nth-child(7) { animation-delay: 0.2s; }
+  .section.active .card:nth-child(8) { animation-delay: 0.23s; }
+
+  @media (max-width: 480px) {
+    .cards-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .card { height: 190px; }
+    .thai-letter { font-size: 2.8rem; }
+    .tone-row { grid-template-columns: repeat(3, 1fr); }
+    .quiz-options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="lotus-divider"><span class="lotus-icon">🪷</span></div>
+    <h1>Learn Thai<span>เรียนภาษาไทย</span></h1>
+    <p>Thai Consonant Classes · Flashcard Edition</p>
+  </header>
+
+  <nav class="chapters">
+    <button class="chapter-btn active" onclick="showSection('pretest')">📝 Pre-Test</button>
+    <button class="chapter-btn" onclick="showSection('mid')">กลาง Middle Class</button>
+    <button class="chapter-btn" onclick="showSection('high')">สูง High Class</button>
+    <button class="chapter-btn" onclick="showSection('low')">ต่ำ Low Class</button>
+    <button class="chapter-btn" onclick="showSection('tones')">🎵 Tones</button>
+    <button class="chapter-btn" onclick="showSection('posttest')">✅ Post-Test</button>
+  </nav>
+
+  <div id="pretest" class="section active">
+    <div class="quiz-box">
+      <h3>แบบทดสอบก่อนเรียน · Pre-Test</h3>
+      <p>Test what you already know before the lesson. No pressure — just explore!</p>
+      <div class="quiz-progress" id="pre-progress">
+        <div class="quiz-dot" id="pp0"></div><div class="quiz-dot" id="pp1"></div><div class="quiz-dot" id="pp2"></div><div class="quiz-dot" id="pp3"></div><div class="quiz-dot" id="pp4"></div>
+      </div>
+      <div class="quiz-question active" id="pre-q0">
+        <div class="quiz-q">ก</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer('pre',0,0,'Middle')">Middle Class</button>
+          <button class="quiz-opt" onclick="answer('pre',0,1,'Middle')">High Class</button>
+          <button class="quiz-opt" onclick="answer('pre',0,2,'Middle')">Low Class</button>
+          <button class="quiz-opt" onclick="answer('pre',0,3,'Middle')">Tone Marker</button>
+        </div>
+      </div>
+      <div class="quiz-question" id="pre-q1">
+        <div class="quiz-q">ห</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer('pre',1,0,'High')">Low Class</button>
+          <button class="quiz-opt" onclick="answer('pre',1,1,'High')">Middle Class</button>
+          <button class="quiz-opt" onclick="answer('pre',1,2,'High')">High Class</button>
+          <button class="quiz-opt" onclick="answer('pre',1,3,'High')">Vowel</button>
+        </div>
+      </div>
+      <div class="quiz-question" id="pre-q2">
+        <div class="quiz-q">ง</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer('pre',2,0,'Low')">High Class</button>
+          <button class="quiz-opt" onclick="answer('pre',2,1,'Low')">Low Class</button>
+          <button class="quiz-opt" onclick="answer('pre',2,2,'Low')">Middle Class</button>
+          <button class="quiz-opt" onclick="answer('pre',2,3,'Low')">Tone Only</button>
+        </div>
+      </div>
+      <div class="quiz-question" id="pre-q3">
+        <div class="quiz-q">ฉ</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer('pre',3,0,'High')">Middle Class</button>
+          <button class="quiz-opt" onclick="answer('pre',3,1,'High')">High Class</button>
+          <button class="quiz-opt" onclick="answer('pre',3,2,'High')">Low Class</button>
+          <button class="quiz-opt" onclick="answer('pre',3,3,'High')">Vowel marker</button>
+        </div>
+      </div>
+      <div class="quiz-question" id="pre-q4">
+        <div class="quiz-q">น</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="answer('pre',4,0,'Low')">High Class</button>
+          <button class="quiz-opt" onclick="answer('pre',4,1,'Low')">Middle Class</button>
+          <button class="quiz-opt" onclick="answer('pre',4,2,'Low')">Low Class</button>
+          <button class="quiz-opt" onclick="answer('pre',4,3,'Low')">Tone Mark</button>
+        </div>
+      </div>
+      <div class="quiz-score" id="pre-score">
+        <div class="score-num" id="pre-score-num">0/5</div>
+        <div class="score-msg">Now let's learn! Start with the flashcards below.</div>
+        <br><br>
+        <button class="btn btn-gold" onclick="showSection('mid')">Start Learning →</button>
+        <button class="btn btn-outline" onclick="resetQuiz('pre')">Retry</button>
+      </div>
+    </div>
+    <div class="lesson-box">
+      <h3>📖 About Thai Consonant Classes</h3>
+      <p>Thai has <strong>44 consonants</strong> divided into 3 classes: Middle (อักษรกลาง), High (อักษรสูง), and Low (อักษรต่ำ). The class determines the <strong>tone</strong> of a syllable.</p>
+    </div>
+  </div>
+
+  <div id="mid" class="section">
+    <div class="section-title">
+      <div class="num">กลาง</div>
+      <h2>Middle Class · อักษรกลาง</h2>
+    </div>
+    <div class="lesson-box">
+      <h3>📘 What is Middle Class?</h3>
+      <p>Middle class consonants produce a <strong>mid tone</strong> in a plain syllable. There are only <strong>9 consonants</strong> in this class.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front mid"><div class="thai-letter">ก</div><div class="romanization">g / k</div><div class="class-badge badge-mid">Middle</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ก</div><div class="english-meaning">Chicken 🐔<br><em>"g" as in go</em></div><div class="example-word">ไก่ (gài) = chicken</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front mid"><div class="thai-letter">จ</div><div class="romanization">j / ch</div><div class="class-badge badge-mid">Middle</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">จ</div><div class="english-meaning">Plate 🍽️<br><em>"j" as in jar</em></div><div class="example-word">จาน (jaan) = plate</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front mid"><div class="thai-letter">ด</div><div class="romanization">d</div><div class="class-badge badge-mid">Middle</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ด</div><div class="english-meaning">Child 👦<br><em>"d" as in dog</em></div><div class="example-word">เด็ก (dèk) = child</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front mid"><div class="thai-letter">ต</div><div class="romanization">t / dt</div><div class="class-badge badge-mid">Middle</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ต</div><div class="english-meaning">Turtle 🐢<br><em>"dt" — no aspiration</em></div><div class="example-word">ตา (dtaa) = eye</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front mid"><div class="thai-letter">บ</div><div class="romanization">b</div><div class="class-badge badge-mid">Middle</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">บ</div><div class="english-meaning">Leaf 🍃<br><em>"b" as in ball</em></div><div class="example-word">ใบ (bai) = leaf</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front mid"><div class="thai-letter">ป</div><div class="romanization">p / bp</div><div class="class-badge badge-mid">Middle</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ป</div><div class="english-meaning">Fish 🐟<br><em>"bp" — unaspirated</em></div><div class="example-word">ปลา (bplaa) = fish</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front mid"><div class="thai-letter">อ</div><div class="romanization">aw / o</div><div class="class-badge badge-mid">Middle</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">อ</div><div class="english-meaning">Sugar Cane 🌿<br><em>vowel carrier</em></div><div class="example-word">อ้อย (ôy) = sugar cane</div></div></div></div>
+    </div>
+  </div>
+
+  <div id="high" class="section">
+    <div class="section-title">
+      <div class="num" style="background:var(--rust)">สูง</div>
+      <h2>High Class · อักษรสูง</h2>
+    </div>
+    <div class="lesson-box" style="border-left-color: var(--rust)">
+      <h3>📕 What is High Class?</h3>
+      <p>High class consonants produce a <strong>rising tone</strong> in plain syllables. There are <strong>11 consonants</strong>. They are aspirated — a puff of air comes with them.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front high"><div class="thai-letter">ข</div><div class="romanization">kh</div><div class="class-badge badge-high">High</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ข</div><div class="english-meaning">Egg 🥚<br><em>aspirated "kh"</em></div><div class="example-word">ไข่ (khài) = egg</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front high"><div class="thai-letter">ฉ</div><div class="romanization">ch</div><div class="class-badge badge-high">High</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ฉ</div><div class="english-meaning">Cymbals 🎶<br><em>"ch" as in cheese</em></div><div class="example-word">ฉิ่ง (chìng) = cymbals</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front high"><div class="thai-letter">ถ</div><div class="romanization">th</div><div class="class-badge badge-high">High</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ถ</div><div class="english-meaning">Bag 👜<br><em>aspirated "th"</em></div><div class="example-word">ถุง (thǔng) = bag</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front high"><div class="thai-letter">ผ</div><div class="romanization">ph</div><div class="class-badge badge-high">High</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ผ</div><div class="english-meaning">Bee 🐝<br><em>aspirated "ph"</em></div><div class="example-word">ผึ้ง (phûeng) = bee</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front high"><div class="thai-letter">ฝ</div><div class="romanization">f</div><div class="class-badge badge-high">High</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ฝ</div><div class="english-meaning">Lid 🫙<br><em>"f" as in fan</em></div><div class="example-word">ฝา (fǎa) = lid</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front high"><div class="thai-letter">ส</div><div class="romanization">s</div><div class="class-badge badge-high">High</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ส</div><div class="english-meaning">Tiger 🐯<br><em>"s" as in sun</em></div><div class="example-word">เสือ (sǔea) = tiger</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front high"><div class="thai-letter">ห</div><div class="romanization">h</div><div class="class-badge badge-high">High</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ห</div><div class="english-meaning">Chest 📦<br><em>"h" — also a tone modifier!</em></div><div class="example-word">หีบ (hìip) = chest</div></div></div></div>
+    </div>
+  </div>
+
+  <div id="low" class="section">
+    <div class="section-title">
+      <div class="num" style="background:var(--sage)">ต่ำ</div>
+      <h2>Low Class · อักษรต่ำ</h2>
+    </div>
+    <div class="lesson-box" style="border-left-color: var(--sage)">
+      <h3>📗 What is Low Class?</h3>
+      <p>Low class is the <strong>largest group</strong> with <strong>24 consonants</strong>. They produce a mid tone in plain syllables but behave differently with tone marks.</p>
+    </div>
+    <div class="cards-grid">
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front low"><div class="thai-letter">ง</div><div class="romanization">ng</div><div class="class-badge badge-low">Low</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ง</div><div class="english-meaning">Snake 🐍<br><em>"ng" as in singing</em></div><div class="example-word">งู (nguu) = snake</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front low"><div class="thai-letter">น</div><div class="romanization">n</div><div class="class-badge badge-low">Low</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">น</div><div class="english-meaning">Mouse 🐭<br><em>"n" as in nice</em></div><div class="example-word">หนู (nǔu) = mouse</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front low"><div class="thai-letter">ม</div><div class="romanization">m</div><div class="class-badge badge-low">Low</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ม</div><div class="english-meaning">Horse 🐴<br><em>"m" as in mother</em></div><div class="example-word">ม้า (máa) = horse</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front low"><div class="thai-letter">ว</div><div class="romanization">w</div><div class="class-badge badge-low">Low</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ว</div><div class="english-meaning">Ring 💍<br><em>"w" as in water</em></div><div class="example-word">แหวน (wǎen) = ring</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front low"><div class="thai-letter">ย</div><div class="romanization">y</div><div class="class-badge badge-low">Low</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ย</div><div class="english-meaning">Giant 👹<br><em>"y" as in yes</em></div><div class="example-word">ยักษ์ (yák) = giant</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front low"><div class="thai-letter">ล</div><div class="romanization">l</div><div class="class-badge badge-low">Low</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ล</div><div class="english-meaning">Monkey 🐒<br><em>"l" as in look</em></div><div class="example-word">ลิง (ling) = monkey</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front low"><div class="thai-letter">ร</div><div class="romanization">r</div><div class="class-badge badge-low">Low</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">ร</div><div class="english-meaning">Boat ⛵<br><em>rolled "r"</em></div><div class="example-word">เรือ (ruea) = boat</div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front low"><div class="thai-letter">พ</div><div class="romanization">ph</div><div class="class-badge badge-low">Low</div><div class="flip-hint">tap to flip</div></div><div class="card-back"><div class="thai-letter">พ</div><div class="english-meaning">Merchant 🛒<br><em>aspirated "ph" voiced</em></div><div class="example-word">พ่อค้า = merchant</div></div></div></div>
+    </div>
+  </div>
+
+  <div id="tones" class="section">
+    <div class="section-title">
+      <div class="num" style="background:var(--gold)">เสียง</div>
+      <h2>Tones · เสียงวรรณยุกต์</h2>
+    </div>
+    <div class="lesson-box">
+      <h3>🎵 The 5 Tones of Thai</h3>
+      <p>Thai is a <strong>tonal language</strong>. The same syllable can mean completely different things depending on tone!</p>
+      <div class="tone-row">
+        <div class="tone-card"><div class="thai">สามัญ</div><div class="mark">—</div><div class="name">Mid Tone</div></div>
+        <div class="tone-card"><div class="thai">เอก</div><div class="mark">◌่</div><div class="name">Low Tone</div></div>
+        <div class="tone-card"><div class="thai">โท</div><div class="mark">◌้</div><div class="name">Falling Tone</div></div>
+        <div class="tone-card"><div class="thai">ตรี</div><div class="mark">◌๊</div><div class="name">High Tone</div></div>
+        <div class="tone-card"><div class="thai">จัตวา</div><div class="mark">◌๋</div><div class="name">Rising Tone</div></div>
+      </div>
+    </div>
+    <div class="lesson-box">
+      <h3>🧠 Tone Summary by Class</h3>
+      <table class="class-table">
+        <thead><tr><th>Class</th><th>Example</th><th>No Mark</th><th>◌่ Mai Ek</th><th>◌้ Mai Tho</th></tr></thead>
+        <tbody>
+          <tr><td>กลาง Mid</td><td>ก</td><td>Mid</td><td>Low</td><td>Falling</td></tr>
+          <tr><td>สูง High</td><td>ข</td><td>Rising</td><td>Low</td><td>Falling</td></tr>
+          <tr><td>ต่ำ Low</td><td>ง</td><td>Mid</td><td>Falling</td><td>High</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="cards-grid">
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front mid"><div class="thai-letter" style="font-size:2.2rem">มา</div><div class="romanization">maa (mid)</div><div class="class-badge badge-mid">Mid Tone</div></div><div class="card-back"><div class="thai-letter">มา</div><div class="english-meaning">to come 🚶<br><em>flat, neutral pitch</em></div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front high"><div class="thai-letter" style="font-size:2.2rem">ม้า</div><div class="romanization">máa (high)</div><div class="class-badge badge-high">High Tone</div></div><div class="card-back"><div class="thai-letter">ม้า</div><div class="english-meaning">horse 🐴<br><em>pitch rises high</em></div></div></div></div>
+      <div class="card" onclick="this.classList.toggle('flipped')"><div class="card-inner"><div class="card-front low"><div class="thai-letter" style="font-size:2.2rem">หมา</div><div class="romanization">mǎa (rising)</div><div class="class-badge badge-low">Rising Tone</div></div><div class="card-back"><div class="thai-letter">หมา</div><div class="english-meaning">dog 🐕<br><em>pitch dips then rises</em></div></div></div></div>
+    </div>
+  </div>
+
+  <div id="posttest" class="section">
+    <div class="quiz-box">
+      <h3>แบบทดสอบหลังเรียน · Post-Test</h3>
+      <p>Let's see what you've learned! Match the consonant to its correct class.</p>
+      <div class="quiz-progress" id="post-progress">
+        <div class="quiz-dot" id="postp0"></div><div class="quiz-dot" id="postp1"></div><div class="quiz-dot" id="postp2"></div><div class="quiz-dot" id="postp3"></div><div class="quiz-dot" id="postp4"></div>
+      </div>
+      <div class="quiz-question active" id="post-q0"><div class="quiz-q">ส</div><div class="quiz-options"><button class="quiz-opt" onclick="answer('post',0,0,'High')">High Class</button><button class="quiz-opt" onclick="answer('post',0,1,'High')">Low Class</button><button class="quiz-opt" onclick="answer('post',0,2,'High')">Middle Class</button><button class="quiz-opt" onclick="answer('post',0,3,'High')">Vowel</button></div></div>
+      <div class="quiz-question" id="post-q1"><div class="quiz-q">ป</div><div class="quiz-options"><button class="quiz-opt" onclick="answer('post',1,0,'Middle')">High Class</button><button class="quiz-opt" onclick="answer('post',1,1,'Middle')">Middle Class</button><button class="quiz-opt" onclick="answer('post',1,2,'Middle')">Low Class</button><button class="quiz-opt" onclick="answer('post',1,3,'Middle')">Tone Mark</button></div></div>
+      <div class="quiz-question" id="post-q2"><div class="quiz-q">ม</div><div class="quiz-options"><button class="quiz-opt" onclick="answer('post',2,0,'Low')">Middle Class</button><button class="quiz-opt" onclick="answer('post',2,1,'Low')">Low Class</button><button class="quiz-opt" onclick="answer('post',2,2,'Low')">High Class</button><button class="quiz-opt" onclick="answer('post',2,3,'Low')">Vowel</button></div></div>
+      <div class="quiz-question" id="post-q3"><div class="quiz-q">ฝ</div><div class="quiz-options"><button class="quiz-opt" onclick="answer('post',3,0,'High')">Low Class</button><button class="quiz-opt" onclick="answer('post',3,1,'High')">Middle Class</button><button class="quiz-opt" onclick="answer('post',3,2,'High')">High Class</button><button class="quiz-opt" onclick="answer('post',3,3,'High')">Vowel Marker</button></div></div>
+      <div class="quiz-question" id="post-q4"><div class="quiz-q">ว</div><div class="quiz-options"><button class="quiz-opt" onclick="answer('post',4,0,'Low')">High Class</button><button class="quiz-opt" onclick="answer('post',4,1,'Low')">Middle Class</button><button class="quiz-opt" onclick="answer('post',4,2,'Low')">Low Class</button><button class="quiz-opt" onclick="answer('post',4,3,'Low')">Tone Mark</button></div></div>
+      <div class="quiz-score" id="post-score">
+        <div class="score-num" id="post-score-num">0/5</div>
+        <div class="score-msg" id="post-score-msg">Excellent work!</div>
+        <br><br>
+        <button class="btn btn-gold" onclick="showSection('mid')">Review Flashcards</button>
+        <button class="btn btn-outline" onclick="resetQuiz('post')">Retry Test</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer><span>เรียนภาษาไทย</span> · Learn Thai with Flashcards · อักษรไทย</footer>
+
+<script>
+  const quizState = {
+    pre: { current: 0, score: 0, answered: [false,false,false,false,false] },
+    post: { current: 0, score: 0, answered: [false,false,false,false,false] }
+  };
+  function showSection(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('.chapter-btn').forEach((b,i) => {
+      const sections = ['pretest','mid','high','low','tones','posttest'];
+      b.classList.toggle('active', sections[i] === id);
+    });
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  function answer(quiz, qIdx, aIdx, correct) {
+    const state = quizState[quiz];
+    if (state.answered[qIdx]) return;
+    state.answered[qIdx] = true;
+    const q = document.getElementById(`${quiz}-q${qIdx}`);
+    const opts = q.querySelectorAll('.quiz-opt');
+    opts.forEach(o => o.disabled = true);
+    const correctMap = { pre: [0,2,1,1,2], post: [0,1,1,2,2] };
+    const isCorrect = aIdx === correctMap[quiz][qIdx];
+    opts[aIdx].classList.add(isCorrect ? 'correct' : 'wrong');
+    if (!isCorrect) opts[correctMap[quiz][qIdx]].classList.add('correct');
+    if (isCorrect) state.score++;
+    const prefix = quiz === 'pre' ? 'p' : 'postp';
+    document.getElementById(`${prefix}p${qIdx}`).classList.add('done');
+    setTimeout(() => {
+      q.classList.remove('active');
+      if (qIdx < 4) { state.current++; document.getElementById(`${quiz}-q${qIdx+1}`).classList.add('active'); }
+      else {
+        document.getElementById(`${quiz}-score`).classList.add('active');
+        document.getElementById(`${quiz}-score-num`).textContent = `${state.score}/5`;
+        if (quiz === 'post') {
+          const msgs = ['Keep going! 💪','Getting there! 📖','Good job! 🌟','Great work! 🎉','Perfect! เก่งมาก! 🏆'];
+          document.getElementById('post-score-msg').textContent = msgs[state.score] || '';
+        }
+      }
+    }, 900);
+  }
+  function resetQuiz(quiz) {
+    quizState[quiz] = { current: 0, score: 0, answered: [false,false,false,false,false] };
+    document.querySelectorAll(`#${quiz === 'pre' ? 'pretest' : 'posttest'} .quiz-question`).forEach((q,i) => {
+      q.classList.toggle('active', i === 0);
+      q.querySelectorAll('.quiz-opt').forEach(o => { o.classList.remove('correct','wrong'); o.disabled = false; });
+    });
+    document.getElementById(`${quiz}-score`).classList.remove('active');
+    const prefix = quiz === 'pre' ? 'p' : 'postp';
+    for(let i=0;i<5;i++) document.getElementById(`${prefix}p${i}`).classList.remove('done');
+  }
+</script>
+</body>
+</html>
